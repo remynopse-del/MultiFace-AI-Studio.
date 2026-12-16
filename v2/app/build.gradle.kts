@@ -8,7 +8,7 @@ android {
     namespace = "com.multiface.aistudio"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.multiface.aistudio"
+        applicationId = "com.multiface.aistudio.v2"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
