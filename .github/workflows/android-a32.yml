@@ -18,8 +18,9 @@ jobs:
 
       - name: Validate and unpack adapted Android source
         run: |
-          ARCHIVE="MultiFace_AI_Studio_A32_Free_Cloud_Build_Source.zip"
-          test -f "$ARCHIVE" || { echo "Missing $ARCHIVE in repository root. Upload the prepared source ZIP first."; exit 1; }
+          ARCHIVE=$(find . -maxdepth 1 -type f -name 'MultiFace_AI_Studio_A32_Free_Cloud_Build_Source*.zip' -print | sort -V | tail -n 1)
+          test -n "$ARCHIVE" || { echo "Missing prepared MultiFace AI Studio source ZIP in repository root."; exit 1; }
+          echo "Using uploaded source archive: $ARCHIVE"
           mkdir -p "$RUNNER_TEMP/mfas-source"
           unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/mfas-source"
           test -d "$RUNNER_TEMP/mfas-source/ff-android-main/work/android"
