@@ -1,27 +1,40 @@
 # MultiFace AI Studio
 
-Android adaptation of the supplied ff-android proof-of-concept.
+**Canonical GitHub repository:** https://github.com/remynopse-del/MultiFace-AI-Studio.
+
+The GitHub repository's actual slug currently includes a trailing period: `MultiFace-AI-Studio.`. Keep that exact slug in clone URLs and repository selectors until the repository itself is renamed in GitHub settings. The product, workflow, APK, and artifact names use the clean project name **MultiFace AI Studio**.
 
 ## Target device
 
 Samsung Galaxy A32 (SM-A325F), Android 13, 4 GB RAM. The target uses a MediaTek Helio G80 platform; Qualcomm-only QNN acceleration is not assumed. The Android build uses an ARM64 ncnn backend with CPU NEON support and optional Vulkan, with CPU fallback.
 
-## Current milestone
+## Current build status
 
-- GitHub integration verified with a successful repository commit.
-- Galaxy A32 GitHub Actions build workflow added at `.github/workflows/android-a32.yml`.
-- Prepared Android source archive is not yet in this repository. The APK has not yet been built or device-tested.
+- GitHub repository connection is visible to the connected GitHub integration.
+- Galaxy A32 GitHub Actions workflow: `.github/workflows/android-a32.yml`.
+- The workflow expects the prepared Android source archive in the repository root.
+- The prepared source archive is not currently present in this repository, so an APK build cannot complete until the archive or equivalent Android source tree is committed.
+- No APK has yet been confirmed as built or tested on the Galaxy A32.
 
-## Add the prepared source archive
+## Required source archive
 
-Upload the prepared file `MultiFace_AI_Studio_A32_Free_Cloud_Build_Source.zip` to the repository root. It contains the adapted `ff-android-main/` source tree and the Android project under `work/android/`.
+Upload `MultiFace_AI_Studio_A32_Free_Cloud_Build_Source.zip` to the repository root. It must contain:
 
-After uploading it:
+```
+ff-android-main/
+  work/
+    android/
+      gradlew
+      app/build.gradle.kts
+      stage_ncnn.sh
+```
+
+After the archive is uploaded:
 
 1. Open the repository's **Actions** tab.
 2. Select **MultiFace AI Studio - Galaxy A32 ARM64 APK**.
-3. Tap **Run workflow**, keep the `main` branch selected, and run it.
-4. Open the resulting workflow run. If it succeeds, download the artifact named `MultiFace-AI-Studio-Galaxy-A32-APK`.
+3. Select **Run workflow** on the `main` branch.
+4. Open the workflow run and download the artifact named `MultiFace-AI-Studio-Galaxy-A32-APK` if the run succeeds.
 
 The workflow builds ncnn for ARM64 on a GitHub-hosted runner, stages its libraries, builds a debug APK without Qualcomm QNN, checks the package ID, and uploads the APK as a 14-day artifact. A successful cloud build is not the same as on-device testing; install and test on the SM-A325F before treating device compatibility as confirmed.
 
