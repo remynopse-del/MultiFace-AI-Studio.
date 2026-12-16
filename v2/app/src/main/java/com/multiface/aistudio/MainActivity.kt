@@ -49,7 +49,7 @@ private fun MultiFaceStudioScreen() {
         }
         if (uri != null) status = "Source portrait selected. Choose the target video."
     }
-    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: SecurityException) { }
         val retriever = MediaMetadataRetriever()
