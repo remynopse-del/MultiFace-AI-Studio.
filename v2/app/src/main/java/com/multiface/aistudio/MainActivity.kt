@@ -42,12 +42,16 @@ private fun MultiFaceStudioScreen() {
     var videoDurationMs by remember { mutableStateOf<Long?>(null) }
     var status by remember { mutableStateOf("Choose a source portrait and a video to begin.") }
 
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         sourcePhoto = uri
+        if (uri != null) {
+            try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: SecurityException) { }
+        }
         if (uri != null) status = "Source portrait selected. Choose the target video."
     }
     val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: SecurityException) { }
         val retriever = MediaMetadataRetriever()
         try {
             retriever.setDataSource(context, uri)
@@ -88,14 +92,14 @@ private fun MultiFaceStudioScreen() {
                     Column(Modifier.padding(16.dp)) {
                         Text("1. Replacement portrait", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
-                        Button(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = { photoPicker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth()) {
                             Text(if (sourcePhoto == null) "Choose source photo" else "Change source photo")
                         }
                         Text(if (sourcePhoto == null) "No portrait selected" else "Portrait selected")
                         Spacer(Modifier.height(20.dp))
                         Text("2. Target video", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
-                        Button(onClick = { videoPicker.launch("video/*") }, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = { videoPicker.launch(arrayOf("video/*")) }, modifier = Modifier.fillMaxWidth()) {
                             Text(if (targetVideo == null) "Choose video (up to 10 minutes)" else "Change target video")
                         }
                         Text(videoDurationMs?.let { "Duration: ${it / 60000} min ${(it % 60000) / 1000} sec" } ?: "No video selected")
