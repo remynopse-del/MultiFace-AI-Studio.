@@ -37,17 +37,19 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MultiFaceStudioScreen() {
     val context = LocalContext.current
-    var sourcePhoto by remember { mutableStateOf<Uri?>(null) }
+    var sourcePhotos by remember { mutableStateOf<List<Uri>>(emptyList()) }
     var targetVideo by remember { mutableStateOf<Uri?>(null) }
     var videoDurationMs by remember { mutableStateOf<Long?>(null) }
     var status by remember { mutableStateOf("Choose a source portrait and a video to begin.") }
 
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        sourcePhoto = uri
-        if (uri != null) {
-            try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: SecurityException) { }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            uris.forEach { uri ->
+                try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: SecurityException) { }
+            }
+            sourcePhotos = (sourcePhotos + uris).distinct()
+            status = sourcePhotos.size.toString() + " source portrait(s) selected. Choose the target video."
         }
-        if (uri != null) status = "Source portrait selected. Choose the target video."
     }
     val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -90,12 +92,12 @@ private fun MultiFaceStudioScreen() {
                 Spacer(Modifier.height(20.dp))
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("1. Replacement portrait", style = MaterialTheme.typography.titleMedium)
+                        Text("1. Replacement portrait(s)", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
                         Button(onClick = { photoPicker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (sourcePhoto == null) "Choose source photo" else "Change source photo")
+                            Text(if (sourcePhotos.isEmpty()) "Choose source photo(s)" else "Add / choose source photos")
                         }
-                        Text(if (sourcePhoto == null) "No portrait selected" else "Portrait selected")
+                        Text(if (sourcePhotos.isEmpty()) "No portraits selected" else sourcePhotos.size.toString() + " portrait(s) selected")
                         Spacer(Modifier.height(20.dp))
                         Text("2. Target video", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
@@ -110,7 +112,7 @@ private fun MultiFaceStudioScreen() {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
                     onClick = { status = "Processing is not enabled yet. Detection, identity assignment and video processing must pass CI and device tests first." },
-                    enabled = sourcePhoto != null && targetVideo != null,
+                    enabled = sourcePhotos.isNotEmpty() && targetVideo != null,
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Continue to face assignment") }
                 Spacer(Modifier.height(16.dp))
