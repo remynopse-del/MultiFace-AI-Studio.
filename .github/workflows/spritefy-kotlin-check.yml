@@ -46,10 +46,10 @@ jobs:
           test -x "$SDKMANAGER"
           export PATH="$(dirname "$SDKMANAGER"):$ANDROID_HOME/platform-tools:$PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null
-          "$SDKMANAGER" "platforms;android-35"
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Compile Kotlin sources (no native model build)
         env:
           SPRITEFY_KOTLIN_ONLY: "1"
         working-directory: work/android
-        run: ./gradlew --no-daemon :app:compileDebugKotlin
+        run: ./gradlew --no-daemon :spritefy:assembleDebug
