@@ -231,8 +231,8 @@ class SpritefyActivity : ComponentActivity() {
             ?: error("Could not read selected photo")
         val maxDimension = 1536
         var sample = 1
-        while (bounds.outWidth / (sample * 2) >= maxDimension &&
-            bounds.outHeight / (sample * 2) >= maxDimension
+        while (bounds.outWidth / (sample * 2) > maxDimension ||
+            bounds.outHeight / (sample * 2) > maxDimension
         ) sample *= 2
         val options = BitmapFactory.Options().apply {
             inSampleSize = sample
