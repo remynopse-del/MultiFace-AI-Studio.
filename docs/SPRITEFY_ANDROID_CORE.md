@@ -71,3 +71,18 @@ FileOutputStream(destination).use { output ->
 - Sprite sheet frame order and dimensions match the manifest.
 - ZIP contains valid PNG files and valid JSON.
 - A real Galaxy A32 test confirms the app remains responsive and does not exceed memory limits.
+
+## Reviewed Android and editor references
+
+These are references, not mandatory runtime dependencies:
+
+- [PxerStudio](https://github.com/BennyKok/PxerStudio) is an Android-native Kotlin pixel editor under Apache-2.0. Its canvas, touch zoom/pan, alpha picker, undo/redo and sprite-atlas export are useful UI/interaction references. Prefer studying its architecture before reusing code; retain attribution and licence notices if code is ever copied.
+- [PixelCraft](https://github.com/asad-albadi/PixelCraft) is MIT-licensed and has Android, desktop and web targets with a shared Rust engine. It is a strong candidate for studying cross-platform editing, layers, animation, file interchange and Android constraints. It is not yet the chosen Spritefy host.
+- The user's [Pixelorama fork](https://github.com/remynopse-del/Pixelorama) is Godot 4.8-oriented and has a rich animation, layer, palette and export feature set, but its documented desktop/web releases are not a native Android-first foundation.
+- The user's [Pixelorama-MCP fork](https://github.com/remynopse-del/Pixelorama-MCP) is a local editor automation bridge, not an Android app runtime. It can be useful for generating/editing pixel-art assets on a computer, not as a phone dependency.
+- [MediaPipe Image Segmenter Android samples](https://github.com/google-ai-edge/mediapipe-samples/tree/main/examples/image_segmentation/android) demonstrate gallery and video segmentation. Official task docs list person/background, hair and portrait-region models. Treat model downloads, memory and licensing as separate acceptance checks before bundling anything.
+- [LibreSprite](https://github.com/LibreSprite/LibreSprite) is GPL-2.0. It is a useful editor/export reference, but do not copy code into a differently licensed app without a deliberate GPL compatibility decision.
+
+## Current implementation status
+
+The first Kotlin processing source and this guide are committed on `feature/val-spritefy`. A GitHub Actions compile-only workflow has been added to validate Kotlin without requiring the native face-processing build. Its latest run is still being evaluated; do not mark the source as compiled until that workflow succeeds.
