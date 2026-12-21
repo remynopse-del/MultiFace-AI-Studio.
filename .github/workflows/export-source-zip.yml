@@ -1,0 +1,30 @@
+name: Export Android source ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/export-source-zip.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Verify source archive
+        run: |
+          test -s "MultiFace_AI_Studio_A32_Free_Cloud_Build_Source(3).zip"
+          file "MultiFace_AI_Studio_A32_Free_Cloud_Build_Source(3).zip"
+          unzip -t "MultiFace_AI_Studio_A32_Free_Cloud_Build_Source(3).zip"
+      - name: Publish temporary download artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MultiFace-AI-Studio-source-zip
+          path: MultiFace_AI_Studio_A32_Free_Cloud_Build_Source(3).zip
+          if-no-files-found: error
+          retention-days: 3
