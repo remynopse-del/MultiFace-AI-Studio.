@@ -65,3 +65,14 @@ Treat this archive as an Android integration reference, not as the Spritefy base
 6. Export individual transparent PNGs, a sprite sheet, and a manifest in a ZIP.
 
 Optional AI segmentation or generation should be replaceable providers. The core import, pixel processing, validation and export path must work without paid cloud services.
+
+## CI build result
+
+The free GitHub Actions A32 workflow successfully:
+- checked out and unpacked the source archive;
+- installed Java 17, Android SDK 35, NDK 27.2.12479018 and CMake 3.22.1;
+- built NCNN for ARM64 and staged its static libraries.
+
+The APK build then failed at native linking. The NCNN-only link still references unresolved `ffqnn::init`, `ffqnn::deviceInfo`, `ffqnn::pickTier`, `ffqnn::lastError`, `ffqnn::tierChain` and `ffqnn::fp16Canary` symbols from `ffjni.cpp`. APK packaging and upload were therefore skipped. This confirms the known native-linker issue; it is not a Spritefy Kotlin failure.
+
+Do not advertise an installable APK until the QNN/NCNN conditional compilation is corrected and a fresh build succeeds. The separate Spritefy Kotlin compile-only workflow is used to validate the new deterministic processor without requiring this native face-processing linker.
