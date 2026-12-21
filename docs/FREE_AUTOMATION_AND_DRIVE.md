@@ -25,6 +25,26 @@ This document replaces the assumption that TinyFish is required. TinyFish is opt
 
 These projects are free/open-source, but the browser still needs a machine to run on. GitHub Actions can run automation in CI, subject to current GitHub usage limits. A local computer is free if already available. A free cloud notebook can be useful for one-off jobs, but sessions can expire and are not a reliable always-on service. Do not promise permanent free cloud hosting.
 
+
+## Additional current alternatives found during repository review
+
+- [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp): Apache-2.0 MCP server that exposes browser navigation and page inspection to an agent. It runs against a browser you provide; it is not a hosted cloud browser.
+- [Browserable](https://github.com/browserable/browserable): open-source, self-hostable browser-agent project. Its setup expects Docker and a configured LLM / remote browser API, so it is not automatically zero-cost.
+- [Scrapling](https://github.com/D4Vinci/Scrapling): Python scraping framework; useful for public-page extraction, but not a replacement for a logged-in user browser by itself.
+- [Crawl4AI](https://github.com/unclecode/crawl4ai): open-source crawler / extraction framework for public research and structured extraction.
+
+### Cost and device reality
+
+The user's own Browser Use fork is MIT-licensed according to its repository README, but its README also describes paid Browser Use Cloud browser hours and paid hosted agent/model usage. The free path is the open-source library with a locally available browser and a local model (for example, Ollama on a computer that can host it). A local LLM still requires suitable hardware and storage.
+
+For this Android-first project, do not make a local desktop browser agent a required app dependency. Use:
+- GitHub REST / repository connector for repository work where possible.
+- GitHub Actions standard runners for public-repository builds and packaging.
+- Playwright MCP / Browser Use only for browser tasks that genuinely need a browser.
+- TinyFish only as an optional fallback, not a required dependency.
+
+GitHub documents standard hosted Actions runners as free for public repositories; private repositories instead use plan quotas and may incur charges. Artifact storage and retention limits still apply.
+
 ## Google Drive ZIP retrieval
 
 The user has supplied a Drive file link with file ID:
