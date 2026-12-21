@@ -2,6 +2,10 @@ name: MultiFace AI Studio - Galaxy A32 ARM64 APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'MultiFace_AI_Studio_A32_Free_Cloud_Build_Source*.zip'
+      - '.github/workflows/android-a32.yml'
 
 permissions:
   contents: read
