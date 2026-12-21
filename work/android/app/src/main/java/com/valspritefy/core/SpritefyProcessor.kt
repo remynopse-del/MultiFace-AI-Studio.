@@ -88,7 +88,7 @@ object SpritefyProcessor {
 
     /**
      * Writes a portable ZIP: frame PNGs, sheet PNG, and a machine-readable manifest.
-     * The caller owns and closes the supplied OutputStream.
+     * The supplied OutputStream is closed when this method returns.
      */
     fun exportZip(
         frames: List<Bitmap>,
@@ -154,7 +154,7 @@ object SpritefyProcessor {
             val c = pixels[i]
             val a = Color.alpha(c)
             if (a <= alphaThreshold) pixels[i] = Color.TRANSPARENT
-            else pixels[i] = Color.argb(a, Color.red(nearest(c, palette)), Color.green(nearest(c, palette)), Color.blue(nearest(c, palette)))
+            else {\n                val mapped = nearest(c, palette)\n                pixels[i] = Color.argb(a, Color.red(mapped), Color.green(mapped), Color.blue(mapped))\n            }
         }
     }
 
