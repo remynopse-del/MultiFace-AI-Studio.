@@ -100,3 +100,13 @@ A separate Compose activity is now present at `work/android/app/src/main/java/co
 The launcher activity is added to the unpacked host manifest by `scripts/apply_spritefy_overlay.sh`. This keeps the original archive unchanged and keeps the Spritefy screen separate from the FaceFusion screen. The Kotlin compile workflow applies this overlay before compiling.
 
 Current limitations: only still photos are supported in this first UI; no subject cutout, multi-view generation, video frame extraction, animation timeline, frame alignment or AI generation yet. The ZIP currently contains a one-frame sheet. These are explicit next milestones, not completed features.
+
+## Standalone APK target
+
+A clean standalone Android application module now lives at `work/android/spritefy`. It contains only the Spritefy Compose screen, the deterministic bitmap processor and its own launcher manifest. It does not link FaceFusion JNI, NCNN or Qualcomm QNN. The unpack script registers `:spritefy` in the host Gradle settings after the source archive is unpacked.
+
+The free Actions workflow builds `:spritefy:assembleDebug`, validates that an APK exists, and uploads two artifacts:
+- `Val-Spritefy-Android-APK`: installable unsigned-debug APK (debug-signed by Gradle).
+- `Val-Spritefy-Android-Overlay`: source files and setup script for applying the module to the source archive.
+
+A successful Actions run is required before either artifact is treated as build-verified. The APK still requires installation and real-device testing on the Galaxy A32.
