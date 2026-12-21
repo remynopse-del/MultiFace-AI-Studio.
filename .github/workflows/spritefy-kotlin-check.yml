@@ -46,14 +46,31 @@ jobs:
           test -x "$SDKMANAGER"
           export PATH="$(dirname "$SDKMANAGER"):$ANDROID_HOME/platform-tools:$PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null
-          "$SDKMANAGER" "platforms;android-35"
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Compile Kotlin sources (no native model build)
         env:
           SPRITEFY_KOTLIN_ONLY: "1"
         working-directory: work/android
-        run: ./gradlew --no-daemon :app:compileDebugKotlin
+        run: ./gradlew --no-daemon :spritefy:assembleDebug
 
+
+
+      - name: Verify and stage standalone Spritefy APK
+        run: |
+          set -euo pipefail
+          APK="$(find work/android/spritefy/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          test -n "$APK"
+          mkdir -p dist
+          cp "$APK" dist/Val-Spritefy-debug.apk
+
+      - name: Upload installable Val Spritefy APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Val-Spritefy-Android-APK
+          path: dist/Val-Spritefy-debug.apk
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Package Spritefy Android overlay
         if: always()
