@@ -58,4 +58,18 @@ if old in text and new not in text:
     print("Added compile-only switch for QNN staging.")
 PY
 
+
+# Register the standalone app module in the unpacked Android host project.
+python3 - "$ANDROID_DIR/settings.gradle.kts" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+if 'include(":spritefy")' not in text:
+    text = text.rstrip() + '\\ninclude(":spritefy")\\n'
+    path.write_text(text, encoding="utf-8")
+    print("Registered :spritefy in settings.gradle.kts.")
+PY
+
 echo "Val Spritefy overlay is ready."
