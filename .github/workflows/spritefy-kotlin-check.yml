@@ -29,6 +29,7 @@ jobs:
           unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/host"
           test -d "$RUNNER_TEMP/host/ff-android-main/work/android"
           cp -a "$RUNNER_TEMP/host/ff-android-main/." "$GITHUB_WORKSPACE/"
+          bash scripts/apply_spritefy_overlay.sh
           test -f work/android/gradlew
 
       - name: Set up Java 17
