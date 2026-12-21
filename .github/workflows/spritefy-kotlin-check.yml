@@ -1,0 +1,51 @@
+name: Val Spritefy Kotlin compile check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "work/android/app/src/main/java/com/valspritefy/**"
+      - "docs/SPRITEFY_ANDROID_CORE.md"
+      - ".github/workflows/spritefy-kotlin-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Spritefy branch
+        uses: actions/checkout@v4
+
+      - name: Unpack Android host source
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="$(find . -maxdepth 1 -type f -name 'MultiFace_AI_Studio_A32_Free_Cloud_Build_Source*.zip' -print -quit)"
+          test -n "$ARCHIVE"
+          mkdir -p "$RUNNER_TEMP/host"
+          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/host"
+          test -d "$RUNNER_TEMP/host/ff-android-main/work/android"
+          cp -a "$RUNNER_TEMP/host/ff-android-main/." "$GITHUB_WORKSPACE/"
+          test -f work/android/gradlew
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install compile SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+
+      - name: Compile Kotlin sources (no native model build)
+        working-directory: work/android
+        run: ./gradlew --no-daemon :app:compileDebugKotlin
+
