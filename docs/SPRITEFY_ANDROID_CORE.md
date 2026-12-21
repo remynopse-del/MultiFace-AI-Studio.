@@ -86,3 +86,17 @@ These are references, not mandatory runtime dependencies:
 ## Current implementation status
 
 The first Kotlin processing source and this guide are committed on `feature/val-spritefy`. A GitHub Actions compile-only workflow has been added to validate Kotlin without requiring the native face-processing build. Its latest run is still being evaluated; do not mark the source as compiled until that workflow succeeds.
+
+## First phone UI milestone
+
+A separate Compose activity is now present at `work/android/app/src/main/java/com/valspritefy/ui/SpritefyActivity.kt`. It provides:
+- Android system photo picker (no broad storage permission).
+- Bounded image decode (longest edge limited to approximately 1536 px).
+- Pixel-size, palette-size and dithering controls.
+- Local processing with background coroutine dispatch.
+- Save processed transparent PNG through Android's document picker.
+- Export a single-frame ZIP containing PNG, sprite sheet and manifest.
+
+The launcher activity is added to the unpacked host manifest by `scripts/apply_spritefy_overlay.sh`. This keeps the original archive unchanged and keeps the Spritefy screen separate from the FaceFusion screen. The Kotlin compile workflow applies this overlay before compiling.
+
+Current limitations: only still photos are supported in this first UI; no subject cutout, multi-view generation, video frame extraction, animation timeline, frame alignment or AI generation yet. The ZIP currently contains a one-frame sheet. These are explicit next milestones, not completed features.
