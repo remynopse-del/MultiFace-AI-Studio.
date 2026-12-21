@@ -49,6 +49,8 @@ jobs:
           "$SDKMANAGER" "platforms;android-35"
 
       - name: Compile Kotlin sources (no native model build)
+        env:
+          SPRITEFY_KOTLIN_ONLY: "1"
         working-directory: work/android
         run: ./gradlew --no-daemon :app:compileDebugKotlin
 
