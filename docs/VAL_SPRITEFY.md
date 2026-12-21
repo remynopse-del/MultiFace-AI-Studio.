@@ -89,3 +89,8 @@ Keep Android UI and business logic independent of inference providers:
 ## Implementation status
 
 This document is the design baseline only. The current repository contains a source ZIP and an Android build workflow, but the README records a native linker failure involving unresolved `ffqnn::` references in the A32 NCNN-only build. Before changing application code, inspect the source archive and fix the build configuration independently. No feature is considered implemented until it is built and tested on the target phone.
+
+
+## Source archive audit
+
+The retrieved Android source archive has been integrity-checked and reviewed. See [SOURCE_ARCHIVE_AUDIT.md](SOURCE_ARCHIVE_AUDIT.md) for its actual contents, reusable Android patterns, build constraints, and licensing cautions. The archive is FaceFusion-derived Android code, not a Spritefy implementation; use it as an integration reference only.
