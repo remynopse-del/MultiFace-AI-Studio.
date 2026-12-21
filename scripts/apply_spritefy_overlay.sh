@@ -41,4 +41,21 @@ else:
     print("Val Spritefy launcher activity already present.")
 PY
 
+
+# The compile-only CI path has no proprietary Qualcomm SDK. Keep the normal app build
+# unchanged, but let the workflow opt out of the preBuild QNN staging dependency while
+# compiling Kotlin sources only.
+python3 - "$ANDROID_DIR/app/build.gradle.kts" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+old = "if (!ncnnOnly) {"
+new = 'if (!ncnnOnly && System.getenv("SPRITEFY_KOTLIN_ONLY") != "1") {'
+if old in text and new not in text:
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    print("Added compile-only switch for QNN staging.")
+PY
+
 echo "Val Spritefy overlay is ready."
