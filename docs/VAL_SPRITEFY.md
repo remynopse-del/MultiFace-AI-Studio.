@@ -59,6 +59,10 @@ Add a dedicated **Val Spritefy** workflow to MultiFace AI Studio. It converts a 
 - [video2spritesheet](https://github.com/) — evaluate the user's fork already present in the account before choosing an upstream.
 - [PixelArtUnpacker / Pixelorama tools](https://github.com/Orama-Interactive/Pixelorama) — editor workflow references.
 
+## Free browser automation
+
+TinyFish is not a required dependency. See [FREE_AUTOMATION_AND_DRIVE.md](FREE_AUTOMATION_AND_DRIVE.md) for free/open-source browser options, the safe Google Drive retrieval sequence, and the free-first Spritefy implementation order. The user's existing `remynopse-del/browser-use` fork is a candidate for optional AI-directed automation; Playwright is the deterministic default. Neither tool is required for core Android sprite conversion.
+
 ## Architecture proposal
 
 Keep Android UI and business logic independent of inference providers:
