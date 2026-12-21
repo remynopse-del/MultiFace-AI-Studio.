@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - "work/android/app/src/main/java/com/valspritefy/**"
+      - "work/android/spritefy/**"
+      - "scripts/apply_spritefy_overlay.sh"
       - "docs/SPRITEFY_ANDROID_CORE.md"
       - ".github/workflows/spritefy-kotlin-check.yml"
 
