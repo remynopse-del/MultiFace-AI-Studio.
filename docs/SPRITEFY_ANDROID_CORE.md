@@ -110,3 +110,13 @@ The free Actions workflow builds `:spritefy:assembleDebug`, validates that an AP
 - `Val-Spritefy-Android-Overlay`: source files and setup script for applying the module to the source archive.
 
 A successful Actions run is required before either artifact is treated as build-verified. The APK still requires installation and real-device testing on the Galaxy A32.
+
+### Build locally from the source ZIP
+
+1. Extract the source ZIP into a working folder.
+2. Copy the Spritefy branch overlay paths into the extracted root (preserve their directory structure).
+3. Run `bash scripts/apply_spritefy_overlay.sh` from the repository root.
+4. Open a terminal in `work/android` and run `./gradlew :spritefy:assembleDebug`.
+5. The APK is written under `work/android/spritefy/build/outputs/apk/debug/`.
+
+The standalone `:spritefy` module is independent of the FaceFusion native libraries. It needs JDK 17 and Android SDK platform/build-tools 35. The compile-only CI switch is only for validating the legacy FaceFusion Kotlin source; it is not needed to build the standalone module.
