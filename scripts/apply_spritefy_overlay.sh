@@ -67,7 +67,7 @@ import sys
 path = Path(sys.argv[1])
 text = path.read_text(encoding="utf-8")
 if 'include(":spritefy")' not in text:
-    text = text.rstrip() + '\\ninclude(":spritefy")\\n'
+    text = text.rstrip() + '\ninclude(":spritefy")\n'
     path.write_text(text, encoding="utf-8")
     print("Registered :spritefy in settings.gradle.kts.")
 PY
