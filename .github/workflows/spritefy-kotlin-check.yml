@@ -45,7 +45,7 @@ jobs:
           test -x "$SDKMANAGER"
           export PATH="$(dirname "$SDKMANAGER"):$ANDROID_HOME/platform-tools:$PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          "$SDKMANAGER" "platforms;android-35"
 
       - name: Compile Kotlin sources (no native model build)
         working-directory: work/android
