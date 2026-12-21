@@ -52,3 +52,21 @@ jobs:
         working-directory: work/android
         run: ./gradlew --no-daemon :app:compileDebugKotlin
 
+
+      - name: Package Spritefy Android overlay
+        if: always()
+        run: |
+          mkdir -p dist
+          zip -r dist/Val-Spritefy-Android-Overlay.zip \
+            work/android/app/src/main/java/com/valspritefy \
+            scripts/apply_spritefy_overlay.sh \
+            docs/SPRITEFY_ANDROID_CORE.md
+
+      - name: Upload Spritefy source overlay
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Val-Spritefy-Android-Overlay
+          path: dist/Val-Spritefy-Android-Overlay.zip
+          if-no-files-found: error
+          retention-days: 14
