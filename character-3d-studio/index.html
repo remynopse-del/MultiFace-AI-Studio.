@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <title>Character 3D Studio</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--line:#30394d;--muted:#aab4c8;--accent:#9ac4ff}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% 0,#202b43 0,var(--bg) 48%);color:#f5f7fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    main{max-width:980px;margin:auto;padding:18px 14px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    h1{font-size:clamp(23px,5vw,34px);margin:4px 0}.sub{color:var(--muted);margin:4px 0 16px}
+    .tag{font-size:12px;border:1px solid #46634f;color:#b8efc5;border-radius:999px;padding:5px 9px}
+    .stage{background:linear-gradient(145deg,#20293a,#111722);border:1px solid var(--line);border-radius:22px;overflow:hidden;min-height:420px;position:relative}
+    model-viewer{width:100%;height:min(68vh,650px);min-height:420px;background:radial-gradient(ellipse at 50% 45%,#35425a 0,#1a2231 52%,#111722 100%);--poster-color:transparent}
+    .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:28px;pointer-events:none}
+    .empty div{max-width:360px}.empty strong{display:block;font-size:19px;margin-bottom:8px}.empty p{color:var(--muted);line-height:1.5;margin:0}
+    .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px}
+    .wide{grid-column:1/-1}.label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+    button,.filebutton,select{border:1px solid #46536b;background:#273249;color:#fff;border-radius:12px;padding:12px 13px;font:inherit;min-height:44px}
+    button:active,.filebutton:active{transform:scale(.985)}button:disabled{opacity:.45}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+    input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+    .filebutton{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;background:#31517a;border-color:#537fb5;font-weight:650}
+    select{width:100%}.status{color:var(--muted);font-size:13px;min-height:20px;overflow-wrap:anywhere}
+    .hint{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 2px 0}
+    @media(min-width:700px){.controls{grid-template-columns:1.2fr 1fr 1fr}.wide{grid-column:auto}.stage{min-height:560px}model-viewer{height:68vh;min-height:560px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1>Character 3D Studio</h1><p class="sub">Load a rigged GLB, inspect it, and play its animations on your phone.</p></div><span class="tag">Android-friendly viewer</span></div>
+  <section class="stage" id="dropzone">
+    <model-viewer id="viewer" camera-controls touch-action="pan-y" interaction-prompt="auto" shadow-intensity="1" exposure="1" environment-image="neutral" auto-rotate rotation-per-second="18deg" loading="eager" alt="Your 3D character model"></model-viewer>
+    <div class="empty" id="empty"><div><strong>Your character appears here</strong><p>Choose a .glb model below. Drag or drop also works on supported browsers. Use one finger to rotate and pinch to zoom.</p></div></div>
+  </section>
+  <section class="controls">
+    <div class="panel wide"><span class="label">3D model</span><input id="file" type="file" accept=".glb,model/gltf-binary"><label class="filebutton" for="file">Choose GLB model</label><p class="status" id="fileStatus">No model loaded yet.</p></div>
+    <div class="panel"><span class="label">Animation</span><select id="animation" disabled><option value="">No animations found</option></select></div>
+    <div class="panel"><span class="label">Playback</span><div class="actions"><button id="play" disabled>Play</button><button id="pause" disabled>Pause</button></div></div>
+    <div class="panel wide"><span class="label">Camera</span><div class="actions"><button id="reset">Reset view</button><button id="rotate">Stop rotation</button></div></div>
+  </section>
+  <p class="hint">Privacy: the selected GLB is opened locally in this browser tab; this page does not upload it. Best results: use a self-contained .glb with embedded textures and a humanoid rig. Animations must be included in the GLB to appear in the list.</p>
+</main>
+<script>
+  const viewer=document.querySelector('#viewer'), fileInput=document.querySelector('#file'), empty=document.querySelector('#empty');
+  const fileStatus=document.querySelector('#fileStatus'), animation=document.querySelector('#animation');
+  const play=document.querySelector('#play'), pause=document.querySelector('#pause'), rotate=document.querySelector('#rotate');
+  let objectUrl=null, rotating=true;
+  function setStatus(message){fileStatus.textContent=message}
+  function setAnimations(){
+    const names=viewer.availableAnimations||[];
+    animation.innerHTML='';
+    if(!names.length){animation.add(new Option('No animations found',''));animation.disabled=true;play.disabled=true;pause.disabled=true;return}
+    animation.add(new Option('Select animation', ''));
+    names.forEach(name=>animation.add(new Option(name,name)));
+    animation.disabled=false;play.disabled=false;pause.disabled=false;
+    animation.value=names[0]; viewer.animationName=names[0]; viewer.loop=true;
+  }
+  function loadFile(file){
+    if(!file)return;
+    if(!file.name.toLowerCase().endsWith('.glb')){setStatus('Please choose a .glb file.');return}
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+    objectUrl=URL.createObjectURL(file); viewer.src=objectUrl; empty.hidden=true;
+    setStatus('Loading '+file.name+' …'); animation.disabled=true; play.disabled=true; pause.disabled=true;
+  }
+  fileInput.addEventListener('change',e=>loadFile(e.target.files[0]));
+  viewer.addEventListener('load',()=>{setStatus('Model loaded: '+(fileInput.files[0]?.name||'GLB'));setAnimations()});
+  viewer.addEventListener('error',()=>setStatus('Could not load this model. Try a valid GLB with embedded textures.'));
+  animation.addEventListener('change',()=>{viewer.animationName=animation.value;if(animation.value)viewer.play()});
+  play.addEventListener('click',()=>viewer.play()); pause.addEventListener('click',()=>viewer.pause());
+  document.querySelector('#reset').addEventListener('click',()=>viewer.resetTurntableRotation());
+  rotate.addEventListener('click',()=>{rotating=!rotating;viewer.autoRotate=rotating;rotate.textContent=rotating?'Stop rotation':'Start rotation'});
+  const dropzone=document.querySelector('#dropzone');
+  dropzone.addEventListener('dragover',e=>{e.preventDefault()});
+  dropzone.addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
+</script>
+</body>
+</html>
